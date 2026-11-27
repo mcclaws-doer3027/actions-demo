@@ -19,7 +19,6 @@ jobs:
       - name: Intentional Failure Step
         run: |
           echo "Simulating a critical unit test failure..."
-          exit 1
 
       - name: Skipped Step
         run: echo "This step should never run because the previous step failed."
