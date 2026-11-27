@@ -1,0 +1,25 @@
+name: First CI Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: Inspect Runner Environment
+        run: |
+          echo "Triggered by: ${{ github.actor }}"
+          echo "Running on kernel: $(uname -r)"
+          echo "Current directory: $(pwd)"
+
+      - name: Run a Test Command
+        run: |
+          echo "Running automated checks..."
+          test -f README.md && echo "README found!" || echo "No README yet."
