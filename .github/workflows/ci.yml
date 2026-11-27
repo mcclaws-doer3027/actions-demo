@@ -1,46 +1,40 @@
-name: Conditional Execution Lab
+name: CI/CD GitOps PipeLine
 
 on:
   push:
     branches: [ "main" ]
+    paths-ignore:
+      - 'k8s/**'
   workflow_dispatch:
 
 jobs:
-  success_scenario:
+  build-and-deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
     steps:
-      - name: Step 1 - Normal Passing Task
-        run: echo "Task completed successfully."
+      - name: Checkout Repository
+      - uses: actions/checkout@v4
 
-      - name: Step 2 - Default Step
-        run: echo "This runs because Step 1 passed."
 
-      - name: Step 3 - Conditional on Failure
-        if: failure()
-        run: echo "SKIPPED - This will never execute in a passing job."
+      - name: Set Image Tag
+        run: echo "IMAGE_TAG=${{ github.sha }}" >> $GITHUB_ENV
 
-      - name: Step 4 - Conditional on Always
-        if: always()
-        run: echo "EXECUTED - Runs regardless because if always was specified."
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-  failure_scenario:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Step 1 - Passing Setup
-        run: echo "Environment initialized."
-
-      - name: Step 2 - Critical Failure
+      - name: Build Application Image
         run: |
-          echo "Simulating a hard failure..."
-          exit 1
+          docker build -t ghcr.io/${{ github.repository }}:$IMAGE_TAG .
+      - name: Update Kubernetes Manifest Tag
+        run: |
+          sed -i "s|image: .*|image: ghcr.io/${{ github.repository }}:$IMAGE_TAG|g" k8s/deployment.yaml
 
-      - name: Step 3 - Default Step
-        run: echo "SKIPPED - Blocked because Step 2 failed."
-
-      - name: Step 4 - Conditional on Failure
-        if: failure()
-        run: echo "EXECUTED - Runs specifically to catch the error."
-
-      - name: Step 5 - Conditional on Always
-        if: always()
-        run: echo "EXECUTED - Runs cleanup teardown despite the earlier failure."
+      - name: Commit and Push Updated Manifest
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add k8s/deployment.yaml
+          git commit -m "chore(gitops): update image tag to $IMAGE_TAG [skip ci]" || echo "No changes"
+          git push origin main
