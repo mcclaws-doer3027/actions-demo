@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: actions-demo-app
+  labels:
+    app: actions-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: actions-demo
+  template:
+    metadata:
+      labels:
+        app: actions-demo
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+---
+apiVersion:v1
+kind: Service
+metadata:
+  name: actions-demo-service
+spec:
+  type: NodePort
+  selector:
+    app: actions-demo
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080
