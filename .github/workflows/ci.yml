@@ -1,4 +1,4 @@
-  name: CI/CD GitOps PipeLine
+name: CI/CD GitOps PipeLine
 
 on:
   push:
