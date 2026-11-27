@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: nginx:alpine
+          image: ghcr.io/mcclaws-doer3027/actions-demo:a3e8f9bfa621746f5d017387873c68a7e49b1dc3
           ports:
             - containerPort: 80
 ---
