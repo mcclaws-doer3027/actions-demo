@@ -13,13 +13,13 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@v4
 
-      - name: Inspect Runner Environment
-        run: |
-          echo "Triggered by: ${{ github.actor }}"
-          echo "Running on kernel: $(uname -r)"
-          echo "Current directory: $(pwd)"
+      - name: Passing Step
+        run: echo "This step suceeds without issue."
 
-      - name: Run a Test Command
+      - name: Intentional Failure Step
         run: |
-          echo "Running automated checks..."
-          test -f README.md && echo "README found!" || echo "No README yet."
+          echo "Simulating a critical unit test failure..."
+          exit 1
+
+      - name: Skipped Step
+        run: echo "This step should never run because the previous step failed."
