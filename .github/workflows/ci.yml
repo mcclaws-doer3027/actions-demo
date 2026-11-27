@@ -17,11 +17,11 @@ jobs:
 
       - name: Step 3 - Conditional on Failure
         if: failure()
-        run: echo "SKIPPED: This will never execute in a passing job."
+        run: echo "SKIPPED - This will never execute in a passing job."
 
       - name: Step 4 - Conditional on Always
         if: always()
-        run: echo "EXECUTED: Runs regardless because if:always() was specified."
+        run: echo "EXECUTED - Runs regardless because if always was specified."
 
   failure_scenario:
     runs-on: ubuntu-latest
@@ -35,12 +35,12 @@ jobs:
           exit 1
 
       - name: Step 3 - Default Step
-        run: echo "SKIPPED: Blocked because Step 2 failed."
+        run: echo "SKIPPED - Blocked because Step 2 failed."
 
       - name: Step 4 - Conditional on Failure
         if: failure()
-        run: echo "EXECUTED: Runs specifically to catch the error."
+        run: echo "EXECUTED - Runs specifically to catch the error."
 
       - name: Step 5 - Conditional on Always
         if: always()
-        run: echo "EXECUTED: Runs cleanup/teardown despite the earlier failure."
+        run: echo "EXECUTED - Runs cleanup teardown despite the earlier failure."
