@@ -19,6 +19,14 @@ jobs:
       - name: Intentional Failure Step
         run: |
           echo "Simulating a critical unit test failure..."
+          exit 1
 
       - name: Skipped Step
         run: echo "This step should never run because the previous step failed."
+
+      - name: Failure Handler & Cleanup
+        if: failure()
+        run: |
+          echo "Alert: A preceding step failed!"
+          echo "Running emergency cleanup routines..."
+          echo "Preserving error logs or dispatching notification..."
