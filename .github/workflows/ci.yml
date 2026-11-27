@@ -1,4 +1,4 @@
-name:  Conditional Execution Lab
+name: Conditional Execution Lab
 
 on:
   push:
@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
 
 jobs:
-  sucess-scenario:
+  success_scenario:
     runs-on: ubuntu-latest
     steps:
       - name: Step 1 - Normal Passing Task
-        run: echo "Task Completed Sucessfully."
+        run: echo "Task completed successfully."
 
       - name: Step 2 - Default Step
         run: echo "This runs because Step 1 passed."
@@ -23,25 +23,24 @@ jobs:
         if: always()
         run: echo "EXECUTED: Runs regardless because if:always() was specified."
 
-failure-scenario:
-  runs-on: ubuntu-latest
-  steps:
-    - name: Step 1 - Passing Setup
-      run:  echo "Environment initialized."
+  failure_scenario:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Step 1 - Passing Setup
+        run: echo "Environment initialized."
 
-    - name: Step 2 - Critical Failure
-      run: |
-        echo "Simulating a hard failure..."
-        exit 1
+      - name: Step 2 - Critical Failure
+        run: |
+          echo "Simulating a hard failure..."
+          exit 1
 
-    - name: Step 3 - Default Step
-      run: echo "SKIPPED: Blocked Because step 2 failed."
+      - name: Step 3 - Default Step
+        run: echo "SKIPPED: Blocked because Step 2 failed."
 
-    - name: Step 4 - conditonal on Failure
-      if: failure()
-      run: echo "EXECUTED: Runs specfically to catch the error."
+      - name: Step 4 - Conditional on Failure
+        if: failure()
+        run: echo "EXECUTED: Runs specifically to catch the error."
 
-    - name: Step 5 - Conditional on always
-      if: always()
-      run:echo "EXECUTED: Runs cleanup/teardown despite the earlier failure."
-
+      - name: Step 5 - Conditional on Always
+        if: always()
+        run: echo "EXECUTED: Runs cleanup/teardown despite the earlier failure."
