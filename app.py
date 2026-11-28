@@ -3,7 +3,7 @@ import os
 
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
-       self.send_response(200)
+        self.send_response(200)
         self.send_header('Content-type', 'text/html')
         self.end_headers()
         self.wfile.write(b"<h1>GitOps Automated Deployment Live! Version:1.0</h1>")
