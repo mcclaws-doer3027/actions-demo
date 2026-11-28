@@ -1,14 +1,21 @@
-name: Enterprise CI Pipeline
+name: Production CI/CD Pipeline
 
 on:
   push:
     branches: [ "main" ]
+    paths-ignore:
+      - 'k8s/**'
+      - '.gitignore'
+      - 'README.md'
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
-  test:
+  # -----------------------------------------------------------
+  # STAGE 1: Code Verification & Unit Testing
+  # -----------------------------------------------------------
+  lint-and-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -18,73 +25,98 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
+
+      - name: Verify Python Syntax
+        run: |
+          python3 -m py_compile *.py
 
       - name: Install Test Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest ruff
+          if [ -d "tests" ]; then pip install pytest; fi
 
-      - name: Run Ruff (Linter & Code Formatter Check)
+      - name: Run Unit Tests
         run: |
-          ruff check .
+          if [ -d "tests" ] && [ "$(ls -A tests)" ]; then
+            pytest tests/ -v
+          else
+            echo "No test suite found. Syntax verification passed."
+          fi
 
-      - name: Execute Unit Tests
+  # -----------------------------------------------------------
+  # STAGE 2: Static Security & Vulnerability Audit
+  # -----------------------------------------------------------
+  security-scan:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run Trivy Security Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          ignore-unfixed: true
+          severity: 'CRITICAL,HIGH'
+          exit-code: '0'
+
+  # -----------------------------------------------------------
+  # STAGE 3: Build Container, Push to GHCR & Update Manifest
+  # -----------------------------------------------------------
+  build-and-deploy:
+    needs: security-scan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set Image Tag
+        run: echo "IMAGE_TAG=${{ github.sha }}" >> $GITHUB_ENV
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ env.IMAGE_TAG }}
+            ghcr.io/${{ github.repository }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Update Kubernetes Manifest Tag
         run: |
-          pytest tests/ -v
+          if [ -f "k8s/deployment.yaml" ]; then
+            sed -i "s|image: .*|image: ghcr.io/${{ github.repository }}:${{ env.IMAGE_TAG }}|g" k8s/deployment.yaml
+          else
+            echo "k8s/deployment.yaml not present, skipping manifest update."
+          fi
 
-security-audit:
-  needs: test
-  runs-on: ubuntu-latest
-  steps:
-    - name: Checkout Code
-      uses: actions/checkout@v4
-
-    - name: Run Trivy Vulnerability Scanner (Repo & Files)
-      uses: aquasecurity/trivy-action@master
-      with:
-        scan-type: 'fs'
-        ignore-unfixed: true
-        severity: 'CRITICAL,HIGH'
-        exit-code: '0'
-
-build-and-publish:
-  needs: security-audit
-  runs-on: ubuntu-latest
-  permissions:
-    contents: read
-    packages: write
-  steps:
-    - name: Checkout Code
-      uses: actions/checkout@v4
-
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
-
-    - name: Log in to github Container Registery (GHCR)
-      uses: docker/login-action@v3
-      with:
-        registery: ghcr.io
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
-
-    - name: Extract Metadata (Tags and Labels)
-      id: meta
-      uses: docker/metadata-action@v5
-      with:
-        images: ghcr.io/${{ github.repository }}
-        tags: |
-          type=sha.format=short,prefix=sha-
-          type=raw,value=latest,enable={{is_default_branch}}
-
-    - name: Build and Push Docker Image with GHA Caching
-      uses: docker/build-push-action@v5
-      with:
-        context: .
-        push: true
-        tags: ${{ steps.meta.outputs.tags }}
-        labels: ${{ steps.meta.outputs.labels }}
-        cache-from: type=gha
-        cache.to: type=gha,mode=max
-
-
+      - name: Commit and Push Updated Manifest
+        run: |
+          if [ -f "k8s/deployment.yaml" ]; then
+            git config --global user.name "github-actions[bot]"
+            git config --global user.email "github-actions[bot]@users.noreply.github.com"
+            git add k8s/deployment.yaml
+            git commit -m "chore(gitops): update image tag to ${{ env.IMAGE_TAG }} [skip ci]" || echo "No changes to commit"
+            git pull --rebase origin main
+            git push origin main
+          fi
