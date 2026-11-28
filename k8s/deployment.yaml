@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: ghcr.io/mcclaws-doer3027/actions-demo:9cbe1cf395b834df0b542cd02dc0ed5dce9bcb67
+          image: ghcr.io/mcclaws-doer3027/actions-demo:a7e8253458c8abf42b904d6e6512337ece07a191
           ports:
             - containerPort: 80
 ---
