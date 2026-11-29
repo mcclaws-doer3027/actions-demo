@@ -1,11 +1,11 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: actions-demo-app
+  name: actions-demo
   labels:
     app: actions-demo
 spec:
-  replicas: 4
+  replicas: 2
   selector:
     matchLabels:
       app: actions-demo
@@ -14,21 +14,24 @@ spec:
       labels:
         app: actions-demo
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
-        - name: web
-          image: ghcr.io/mcclaws-doer3027/actions-demo:a7e8253458c8abf42b904d6e6512337ece07a191
+        - name: actions-demo
+          image: ghcr.io/mcclaws-doer3027/actions-demo:1.0.0
+          imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 80
+            - containerPort: 8080
 ---
-apiVersion: v1
+apiversion:v1
 kind: Service
 metadata:
   name: actions-demo-service
 spec:
-  type: NodePort
   selector:
     app: actions-demo
   ports:
-    - port: 80
-      targetPort: 80
-      nodePort: 30080
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP'
