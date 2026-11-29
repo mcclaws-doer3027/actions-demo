@@ -1,7 +1,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: actions-demo
+  name: actions-demo-app
+  namespace: default
   labels:
     app: actions-demo
 spec:
@@ -23,10 +24,11 @@ spec:
           ports:
             - containerPort: 8080
 ---
-apiversion:v1
+apiVersion: v1
 kind: Service
 metadata:
   name: actions-demo-service
+  namespace: default
 spec:
   selector:
     app: actions-demo
@@ -34,4 +36,4 @@ spec:
     - protocol: TCP
       port: 80
       targetPort: 8080
-  type: ClusterIP'
+  type: ClusterIP
