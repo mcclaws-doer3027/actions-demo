@@ -19,7 +19,7 @@ spec:
         - name: ghcr-secret
       containers:
         - name: actions-demo
-          image: ghcr.io/mcclaws-doer3027/actions-demo:1.0.0
+          image: ghcr.io/mcclaws-doer3027/actions-demo:v999.0.0-broken
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
