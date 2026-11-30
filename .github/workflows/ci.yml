@@ -1,18 +1,18 @@
 name: CI Pipeline
 
 on:
-push:
-branches:
-  - main
-paths-ignore:
-  - 'k8s/**'
-  - 'README.md'
-pull_request:
-branches:
-  - main
-paths-ignore:
-  - 'k8s/**'
-  - 'README.md'
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'k8s/**'
+      - 'README.md'
+    pull_request:
+      branches:
+        - main
+      paths-ignore:
+        - 'k8s/**'
+        - 'README.md'
 workflow_dispatch:
 
 jobs:
