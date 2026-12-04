@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: service
+metadata:
+  name: actions-demo-service
+  namespace: default
+spec:
+  type: ClusterIP
+  selector:
+    app: actions-demo
+  ports:
+  - port: 80
+    targetPort: 8080
