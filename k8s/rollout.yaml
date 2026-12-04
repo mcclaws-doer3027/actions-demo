@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: actions-demo
-        image: argoproj/rollouts-demo:yellow:blue
+        image: argoproj/rollouts-demo:yellow
         ports:
         - containerPort: 8080
   strategy:
