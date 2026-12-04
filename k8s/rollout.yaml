@@ -28,6 +28,6 @@ spec:
           stableIngress: actions-demo-ingress
       steps:
       - setWeight: 10
-      - pause: {duration: 40s}
+      - pause: {duration: 60s}
       - setWeight: 50
-      - pause: {duration: 30s}
+      - pause: {duration: 60s}
