@@ -24,5 +24,9 @@ spec:
       steps:
       - setWeight: 25
       - pause: {duration: 30s}
+      - analysis:
+          templates:
+          - templateName: demo-metric-check
       - setWeight: 50
-      - pause: {duration: 30s}
+      - pause: {duration: 10s}
+
