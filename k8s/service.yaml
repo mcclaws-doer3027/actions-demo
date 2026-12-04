@@ -1,13 +1,25 @@
 apiVersion: v1
-kind: Service
+kind: service
 metadata:
-  name: actions-demo-service
+  name: actions-demo-stable
   namespace: default
 spec:
-  type: ClusterIP
-  selector:
-    app: actions-demo
   ports:
   - name: http
     port: 80
     targetPort: 8080
+  selector:
+    app: actions-demo
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: actions-demo-canary
+  namespace: default
+spec:
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+  selector:
+    app: actions-demo

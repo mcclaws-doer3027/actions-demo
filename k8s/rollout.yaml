@@ -16,17 +16,19 @@ spec:
     spec:
       containers:
       - name: actions-demo
-        image: argoproj/rollouts-demo:red
+        image: argoproj/rollouts-demo:green
         ports:
         - containerPort: 8080
   strategy:
     canary:
+      stableService: actions-demo-stable
+      canaryService: actions-demo-canary
+      trafficRouting:
+        nginx:
+          stableIngress: actions-demo-ingress
       steps:
-      - setWeight: 25
-      - pause: {duration: 30s}
-      - analysis:
-          templates:
-          - templateName: demo-metric-check
+      - setWeight: 10
+      - pause: {duration: 40s}
       - setWeight: 50
-      - pause: {duration: 10s}
+      - pause: {duration: 30s}
 
