@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: actions-demo-app
+  namespace:  default
+spec:
+  replicas: 4
+  revisionHistoryLimit: 3
+  selector:
+    matchlabels:
+      app: actions-demo
+  template:
+    metadata:
+      labels:
+        app: actions-demo
+    spec:
+      containers:
+      - name: actions-demo
+        image: argoproj/rollouts-demo:blue
+        ports:
+        - containerPort: 8080
+  strategy:
+    canary:
+      steps:
+      - setWeight: 25
+      - pause: {duration: 30s}
+      - setWeight: 50
+      - pause: {duration: 30s}
+
