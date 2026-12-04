@@ -2,12 +2,12 @@ apiVersion: argoproj.io/v1alpha1
 kind: Rollout
 metadata:
   name: actions-demo-app
-  namespace:  default
+  namespace: default
 spec:
   replicas: 4
   revisionHistoryLimit: 3
   selector:
-    matchlabels:
+    matchLabels:
       app: actions-demo
   template:
     metadata:
@@ -26,4 +26,3 @@ spec:
       - pause: {duration: 30s}
       - setWeight: 50
       - pause: {duration: 30s}
-
