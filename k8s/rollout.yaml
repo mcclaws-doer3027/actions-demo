@@ -20,14 +20,9 @@ spec:
         ports:
         - containerPort: 8080
   strategy:
-    canary:
-      stableService: actions-demo-stable
-      canaryService: actions-demo-canary
-      trafficRouting:
-        nginx:
-          stableIngress: actions-demo-ingress
-      steps:
-      - setWeight: 10
-      - pause: {duration: 60s}
-      - setWeight: 50
-      - pause: {duration: 60s}
+    blueGreen:
+      activeService: actions-demo-active
+      previewService: actions-demo-preview
+      autoPromotionEnabled: false
+      scaleDownDelaySeconds: 30
+

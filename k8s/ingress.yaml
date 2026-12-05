@@ -1,4 +1,4 @@
-apiVersion: networking.k8s.io/v1
+apiVersion: networking.k8s.i0/v1
 kind: Ingress
 metadata:
   name: actions-demo-ingress
@@ -15,6 +15,6 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: actions-demo-stable
+            name: actions-demo-active
             port:
               number: 80
